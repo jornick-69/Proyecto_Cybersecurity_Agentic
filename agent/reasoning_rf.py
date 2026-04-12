@@ -11,11 +11,11 @@ class RandomForestReasoner:
         prob = float(self.model.predict_proba([features_row])[0][1])
         is_alert = prob >= RF_ALERT_THRESHOLD
         if is_alert:
-            recommendation = 'Revisar cuenta, validar IP y considerar bloqueo temporal'
+            recommendation = 'Revisar cuenta, validar IP y considerar contención temporal.'
             risk = 'ALTO' if prob >= 0.85 else 'MEDIO'
             reason = f'Probabilidad de anomalía: {prob:.2f}'
         else:
-            recommendation = 'Sin acción'
+            recommendation = 'Sin acción inmediata.'
             risk = 'BAJO'
             reason = f'Evento normal, probabilidad: {prob:.2f}'
 

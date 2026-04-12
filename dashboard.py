@@ -23,7 +23,7 @@ st.subheader('Alertas recientes')
 alerts_df = service.get_alerts_df()
 if not alerts_df.empty:
     for _, row in alerts_df.head(10).iterrows():
-        text = f"{row['timestamp']} | {row['username']} | {row['message']}"
+        text = f"{row['timestamp']} | {row['username']} | {row['anomaly_type']} | {row['message']}"
         if row['risk'] == 'ALTO':
             st.error(text)
         elif row['risk'] == 'MEDIO':
@@ -49,13 +49,32 @@ with right:
     else:
         st.info('Aún no hay eventos.')
 
+left2, right2 = st.columns(2)
+with left2:
+    st.subheader('Alertas por tipo')
+    alert_type_df = metrics['alerts_by_type']
+    if not alert_type_df.empty:
+        st.dataframe(alert_type_df, use_container_width=True)
+    else:
+        st.info('Aún no hay alertas clasificadas.')
+with right2:
+    st.subheader('Usuarios con más eventos de riesgo')
+    top_users_df = metrics['top_risky_users']
+    if not top_users_df.empty:
+        st.dataframe(top_users_df, use_container_width=True)
+    else:
+        st.info('Aún no hay usuarios con riesgo acumulado.')
+
 st.subheader('Tabla de incidentes')
 incidents_df = service.get_incidents_df()
 if not incidents_df.empty:
     risk_filter = st.multiselect('Filtrar por riesgo', options=sorted(incidents_df['risk'].dropna().unique().tolist()))
+    anomaly_filter = st.multiselect('Filtrar por tipo de anomalía', options=sorted(incidents_df['anomaly_type'].dropna().unique().tolist()))
     filtered_incidents = incidents_df.copy()
     if risk_filter:
         filtered_incidents = filtered_incidents[filtered_incidents['risk'].isin(risk_filter)]
+    if anomaly_filter:
+        filtered_incidents = filtered_incidents[filtered_incidents['anomaly_type'].isin(anomaly_filter)]
     st.dataframe(filtered_incidents, use_container_width=True)
 else:
     st.info('No hay incidentes para mostrar.')

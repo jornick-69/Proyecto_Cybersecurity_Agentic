@@ -21,6 +21,7 @@ class AlertRepository:
                 username TEXT,
                 ip TEXT,
                 risk TEXT,
+                anomaly_type TEXT,
                 message TEXT,
                 viewed INTEGER DEFAULT 0
             )
@@ -28,13 +29,13 @@ class AlertRepository:
         )
         self.conn.commit()
 
-    def save_alert(self, source_event_id, timestamp, username, ip, risk, message):
+    def save_alert(self, source_event_id, timestamp, username, ip, risk, message, anomaly_type):
         cur = self.conn.cursor()
         cur.execute(
             """
-            INSERT INTO alerts (source_event_id, timestamp, username, ip, risk, message)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO alerts (source_event_id, timestamp, username, ip, risk, anomaly_type, message)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
-            (source_event_id, timestamp, username, ip, risk, message),
+            (source_event_id, timestamp, username, ip, risk, anomaly_type, message),
         )
         self.conn.commit()
